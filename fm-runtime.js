@@ -181,6 +181,7 @@
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (res && res.success) {
             form.reset();
+            $all('.con-kit-component-label-input--filled', form).forEach(function (l) { l.classList.remove('con-kit-component-label-input--filled'); });
             if (cbLabel) cbLabel.classList.remove('con-kit-component-checkbox--active');
             showMessage(form, 'Danke! Deine Anfrage ist angekommen. Ich melde mich in Kürze bei dir.', true);
           } else {
@@ -288,8 +289,29 @@
     });
   }
 
+  /* ---------- Schwebende Feldbeschriftungen ----------
+   * OnePage setzt --focus/--filled per React; hier per Hand, damit die
+   * Beschriftung beim Tippen nach oben rutscht statt im Text zu stehen.
+   */
+  function initFloatingLabels() {
+    $all('label.con-kit-component-label-input').forEach(function (label) {
+      var field = label.querySelector('input, textarea');
+      if (!field) return;
+      function sync() {
+        label.classList.toggle('con-kit-component-label-input--filled', field.value.trim() !== '');
+      }
+      field.addEventListener('focus', function () { label.classList.add('con-kit-component-label-input--focus'); });
+      field.addEventListener('blur', function () { label.classList.remove('con-kit-component-label-input--focus'); sync(); });
+      field.addEventListener('input', sync);
+      field.addEventListener('change', sync);
+      sync();
+      setTimeout(sync, 500); /* Autofill des Browsers */
+    });
+  }
+
   function init() {
     initMobileMenu();
+    initFloatingLabels();
     initVideos();
     initAccordions();
     initScrollButtons();
