@@ -36,12 +36,29 @@
       if (!id) return;
       var type = box.getAttribute('data-video-embed-type');
       if (type === 'embedded') {
+        /* Datenschutz: YouTube erst nach Klick laden (Zwei-Klick-Lösung) */
         var player = box.querySelector('.con-kit-component-video-player');
-        if (player && !player.querySelector('iframe')) {
+        if (!player || player.querySelector('iframe, .fm-yt')) return;
+        var card = box.closest('.con-kit-component-grid-list-item, [data-atom]');
+        var heading = card && card.parentElement ? card.parentElement.querySelector('[data-atom="header"]') : null;
+        var label = heading ? heading.textContent.trim() : '';
+        var pv = document.createElement('button');
+        pv.type = 'button';
+        pv.className = 'fm-yt';
+        pv.setAttribute('aria-label', 'Video' + (label ? ' „' + label + '“' : '') + ' abspielen (lädt YouTube)');
+        pv.innerHTML = '<span class="fm-yt__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>' +
+          (label ? '<span class="fm-yt__title">' + label.replace(/[<>&]/g, '') + '</span>' : '') +
+          '<span class="fm-yt__hint">Mit Klick wird das Video von YouTube geladen. Dabei werden Daten an YouTube übertragen.</span>';
+        var thumb = new Image();
+        thumb.onload = function () { pv.style.backgroundImage = 'url(' + thumb.src + ')'; pv.classList.add('fm-yt--thumb'); };
+        thumb.src = 'thumb-' + id + '.jpg';
+        pv.addEventListener('click', function () {
           var wrap = document.createElement('div');
-          wrap.appendChild(makeIframe(id, false));
+          wrap.appendChild(makeIframe(id, true));
+          player.innerHTML = '';
           player.appendChild(wrap);
-        }
+        });
+        player.appendChild(pv);
       } else {
         /* Vorschaubild mit Play-Button: erst bei Klick laden */
         var comp = box.querySelector('.con-kit-component-video');
