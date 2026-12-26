@@ -6,8 +6,6 @@
   
   src: local(''),
     url(8b2df35c7a.woff2) format('woff2'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-regular.woff') format('woff'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-regular.ttf') format('truetype'),
        url(e157d4ce7c.svg) format('svg')
 }
 @font-face {
@@ -18,8 +16,6 @@
   
   src: local(''),
     url(ae3f426c0f.woff2) format('woff2'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-italic.woff') format('woff'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-italic.ttf') format('truetype'),
        url(53c7edf198.svg) format('svg')
 }
 @font-face {
@@ -30,8 +26,6 @@
   
   src: local(''),
     url(aa670b6037.woff2) format('woff2'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-700.woff') format('woff'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-700.ttf') format('truetype'),
        url(10d8aad756.svg) format('svg')
 }
 @font-face {
@@ -42,7 +36,5 @@
   
   src: local(''),
     url(2435737ae7.woff2) format('woff2'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-700italic.woff') format('woff'),
-       url('https://onecdn.io/font-storage/pt-serif/pt-serif-700italic.ttf') format('truetype'),
        url(0b3a7f930a.svg) format('svg')
 }
