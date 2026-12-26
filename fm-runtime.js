@@ -1,0 +1,204 @@
+/* fm-runtime.js
+ * Ersetzt die Funktionen, die auf der OnePage-Seite der OnePage-Unterbau übernommen hat:
+ * Videos, Aufklapper (FAQ), Scroll-Buttons, Checkbox und Formularversand (Web3Forms).
+ */
+(function () {
+  'use strict';
+
+  var WEB3FORMS_KEY = 'f447035e-8daf-46ed-a3db-79d9e8634593';
+
+  /* Button-Aktionen aus den OnePage-Daten: Atom-ID -> Ziel-Abschnitt */
+  var SCROLL_ACTIONS = {
+    'f358272f-b4fa-45ca-887e-8d70f7fc166b': '29526ecb-795b-4405-a3f6-24b0bd81a598',
+    '940fecfd-c550-4796-8e50-904be1c64fa5': '4_JNfFDOVa1Tn9HvXxzjH'
+  };
+
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- Videos ---------- */
+  function youtubeId(url) {
+    var m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  function makeIframe(id, autoplay) {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0' + (autoplay ? '&autoplay=1' : '');
+    f.title = 'YouTube-Video';
+    f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('loading', 'lazy');
+    f.setAttribute('frameborder', '0');
+    return f;
+  }
+  function initVideos() {
+    $all('.con-kit-atom-video[data-video-url]').forEach(function (box) {
+      var id = youtubeId(box.getAttribute('data-video-url'));
+      if (!id) return;
+      var type = box.getAttribute('data-video-embed-type');
+      if (type === 'embedded') {
+        var player = box.querySelector('.con-kit-component-video-player');
+        if (player && !player.querySelector('iframe')) {
+          var wrap = document.createElement('div');
+          wrap.appendChild(makeIframe(id, false));
+          player.appendChild(wrap);
+        }
+      } else {
+        /* Vorschaubild mit Play-Button: erst bei Klick laden */
+        var comp = box.querySelector('.con-kit-component-video');
+        if (!comp) return;
+        var start = function (e) {
+          if (e) e.preventDefault();
+          if (comp.querySelector('iframe')) return;
+          var player = document.createElement('div');
+          player.className = 'con-kit-component-video-player';
+          var wrap = document.createElement('div');
+          wrap.appendChild(makeIframe(id, true));
+          player.appendChild(wrap);
+          var preview = comp.querySelector('.con-kit-component-video-preview');
+          if (preview) preview.style.visibility = 'hidden';
+          comp.insertBefore(player, comp.firstChild);
+        };
+        comp.style.cursor = 'pointer';
+        comp.addEventListener('click', start);
+        $all('button', comp).forEach(function (b) { b.setAttribute('aria-label', 'Video abspielen'); });
+      }
+    });
+  }
+
+  /* ---------- Aufklapper (FAQ) ---------- */
+  function initAccordions() {
+    $all('.con-kit-component-list-item-accordion').forEach(function (item) {
+      var head = item.querySelector('.con-kit-component-list-item-accordion__head');
+      var body = item.querySelector('.con-kit-component-list-item-accordion__body');
+      if (!head || !body) return;
+      head.setAttribute('role', 'button');
+      head.setAttribute('tabindex', '0');
+      head.setAttribute('aria-expanded', 'false');
+      body.style.overflow = 'hidden';
+      body.style.transition = 'height .3s ease, opacity .3s ease';
+      var toggle = function () {
+        var open = !item.classList.contains('con-kit-component-list-item-accordion--open');
+        if (open) {
+          item.classList.add('con-kit-component-list-item-accordion--open');
+          body.style.height = body.scrollHeight + 'px';
+          body.setAttribute('aria-hidden', 'false');
+          setTimeout(function () { if (item.classList.contains('con-kit-component-list-item-accordion--open')) body.style.height = 'auto'; }, 320);
+        } else {
+          body.style.height = body.scrollHeight + 'px';
+          body.offsetHeight; /* reflow */
+          body.style.height = '0px';
+          item.classList.remove('con-kit-component-list-item-accordion--open');
+          body.setAttribute('aria-hidden', 'true');
+        }
+        head.setAttribute('aria-expanded', String(open));
+      };
+      head.addEventListener('click', toggle);
+      head.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+  }
+
+  /* ---------- Scroll-Buttons ---------- */
+  function initScrollButtons() {
+    Object.keys(SCROLL_ACTIONS).forEach(function (atomId) {
+      var atom = document.querySelector('[data-id="' + atomId + '"]');
+      if (!atom) return;
+      var btn = atom.querySelector('button, a');
+      if (!btn) return;
+      btn.addEventListener('click', function (e) {
+        var target = document.querySelector('[data-id="' + SCROLL_ACTIONS[atomId] + '"]');
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  /* ---------- Formulare ---------- */
+  function fieldLabel(el) {
+    var lab = el.closest('label');
+    var t = lab && lab.querySelector('.con-kit-component-label-input__text');
+    return t ? t.textContent.replace(/\*/g, '').trim() : '';
+  }
+  function showMessage(form, text, ok) {
+    var box = form.querySelector('.fm-form-msg');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'fm-form-msg';
+      box.setAttribute('role', 'status');
+      form.appendChild(box);
+    }
+    box.textContent = text;
+    box.classList.toggle('fm-form-msg--error', !ok);
+  }
+  function initForms() {
+    $all('form').forEach(function (form) {
+      var checkbox = form.querySelector('.con-kit-component-checkbox__hidden-checkbox');
+      var cbLabel = form.querySelector('.con-kit-component-checkbox');
+      if (checkbox && cbLabel) {
+        checkbox.addEventListener('change', function () {
+          cbLabel.classList.toggle('con-kit-component-checkbox--active', checkbox.checked);
+        });
+      }
+      /* unsichtbares Fangfeld gegen Spam-Bots */
+      var hp = document.createElement('input');
+      hp.type = 'checkbox'; hp.name = 'botcheck'; hp.tabIndex = -1;
+      hp.setAttribute('aria-hidden', 'true'); hp.style.display = 'none';
+      form.appendChild(hp);
+
+      var submitBtn = form.querySelector('button');
+      if (submitBtn) submitBtn.type = 'submit';
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        if (checkbox && !checkbox.checked) {
+          showMessage(form, 'Bitte bestätige noch die Datenschutzbedingungen.', false);
+          return;
+        }
+        if (hp.checked) return;
+        var data = {
+          access_key: WEB3FORMS_KEY,
+          subject: (document.body.getAttribute('data-fm-page') === 'hoerbuch' ? 'Hörprobe-Anfrage' : 'Demo-Anfrage') + ' über fabianmuth-sprecher.de',
+          from_name: 'Website fabianmuth-sprecher.de',
+          seite: location.href
+        };
+        $all('input, textarea', form).forEach(function (el) {
+          if (el === hp || el.type === 'checkbox' || el.type === 'file') return;
+          if (el.type === 'email') { data.email = el.value; return; }
+          if (el.tagName === 'TEXTAREA') { data.message = el.value; return; }
+          var label = fieldLabel(el);
+          if (/^name$/i.test(label)) { data.name = el.value; return; }
+          data[label || el.type] = el.value;
+        });
+        if (submitBtn) submitBtn.disabled = true;
+        showMessage(form, 'Wird gesendet …', true);
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data)
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (res && res.success) {
+            form.reset();
+            if (cbLabel) cbLabel.classList.remove('con-kit-component-checkbox--active');
+            showMessage(form, 'Danke! Deine Anfrage ist angekommen. Ich melde mich in Kürze bei dir.', true);
+          } else {
+            showMessage(form, 'Das hat leider nicht geklappt. Bitte schreib mir direkt an kontakt@fabianmuth-sprecher.de.', false);
+          }
+        }).catch(function () {
+          showMessage(form, 'Das hat leider nicht geklappt. Bitte schreib mir direkt an kontakt@fabianmuth-sprecher.de.', false);
+        }).then(function () { if (submitBtn) submitBtn.disabled = false; });
+      });
+    });
+  }
+
+  function init() {
+    initVideos();
+    initAccordions();
+    initScrollButtons();
+    initForms();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

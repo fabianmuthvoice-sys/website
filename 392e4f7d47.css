@@ -1,0 +1,48 @@
+@font-face {
+  font-display: swap;
+  font-family: 'PT Sans';
+  font-style: normal;
+  font-weight: 400;
+  
+  src: local(''),
+    url(63360ff197.woff2) format('woff2'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-regular.woff') format('woff'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-regular.ttf') format('truetype'),
+       url(ca5345a87b.svg) format('svg')
+}
+@font-face {
+  font-display: swap;
+  font-family: 'PT Sans';
+  font-style: italic;
+  font-weight: 400;
+  
+  src: local(''),
+    url(df50b34dba.woff2) format('woff2'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-italic.woff') format('woff'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-italic.ttf') format('truetype'),
+       url(55cce8c4cf.svg) format('svg')
+}
+@font-face {
+  font-display: swap;
+  font-family: 'PT Sans';
+  font-style: normal;
+  font-weight: 700;
+  
+  src: local(''),
+    url(e3c16e6df9.woff2) format('woff2'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-700.woff') format('woff'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-700.ttf') format('truetype'),
+       url(26c75d2da9.svg) format('svg')
+}
+@font-face {
+  font-display: swap;
+  font-family: 'PT Sans';
+  font-style: italic;
+  font-weight: 700;
+  
+  src: local(''),
+    url(2dc4650dc9.woff2) format('woff2'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-700italic.woff') format('woff'),
+       url('https://onecdn.io/font-storage/pt-sans/pt-sans-700italic.ttf') format('truetype'),
+       url(cfec35ffe8.svg) format('svg')
+}
