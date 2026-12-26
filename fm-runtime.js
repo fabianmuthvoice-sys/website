@@ -497,7 +497,7 @@
     function paint() {
       var c = bgOf(header);
       var m = String(c).match(/\d+(\.\d+)?/g) || [27, 37, 45];
-      bar.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',.88)';
+      bar.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',.97)';
       syncToggle();
       document.dispatchEvent(new Event('fm:refresh-logos'));
     }
@@ -521,12 +521,34 @@
     onScroll();
   }
 
+  /* Fußbereich: Fläche hinter dem Inhalt in derselben Farbe (sonst Streifen am Rand auf dem Handy) */
+  function initFooterBleed() {
+    var secs = $all('section');
+    var sec = secs[secs.length - 1];
+    if (!sec) return;
+    var cont = sec.querySelector('.con-kit-container');
+    var back = sec.querySelector('.con-kit-organism-background');
+    if (!cont || !back) return;
+    function apply() {
+      back.style.backgroundColor = '';
+      var c = getComputedStyle(cont).backgroundColor;
+      if (solid(c)) {
+        back.style.setProperty('background-color', c, 'important');
+        cont.style.setProperty('box-shadow', 'none', 'important');
+      }
+    }
+    apply();
+    window.addEventListener('load', apply);
+    onThemeChange(apply);
+  }
+
   function init() {
     initMobileMenu();
     initHeaderOffset();
     initStickyBar();
     initLogos();
     initReveal();
+    initFooterBleed();
     initFloatingLabels();
     initVideos();
     initAccordions();
