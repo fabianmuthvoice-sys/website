@@ -272,6 +272,8 @@
     document.body.appendChild(panel);
 
     function headerBg() {
+      var hv = headerVarBg(header);
+      if (hv) return hv;
       var e = header;
       while (e && e !== document.documentElement) {
         var c = getComputedStyle(e).backgroundColor;
@@ -343,12 +345,28 @@
     var orig = frame.style.paddingTop;
     function fit() {
       frame.style.paddingTop = orig;
+      var bx = header.closest('.con-kit-container');
+      if (bx && bx.dataset.fmClear) { bx.style.removeProperty('background-color'); bx.style.removeProperty('box-shadow'); delete bx.dataset.fmClear; }
       if (window.innerWidth >= 768) return;
       var box = header.closest('.con-kit-container') || header;
       var bottom = box.getBoundingClientRect().bottom;
       var content = frame.firstElementChild || frame;
       var top = content.getBoundingClientRect().top;
       var gap = 16;
+      /* Beginnt der Abschnitt mit Text (Startseite), reicht Abstand zu den sichtbaren
+         Kopf-Elementen. Bei Bild/Video (Hörbuchseite) bleibt der volle Kopfbereich maßgeblich. */
+      var firstAtom = $all('[data-atom]', frame).filter(function (a) { return a.getBoundingClientRect().height > 0; })[0];
+      var kind = firstAtom ? firstAtom.getAttribute('data-atom') : '';
+      if (kind && kind !== 'video' && kind !== 'image') {
+        var vis = $all('.fm-mnav-bar, .fm-mnav-bar > *', header).map(function (e) { return e.getBoundingClientRect().bottom; });
+        if (vis.length) {
+          bottom = Math.max.apply(null, vis); gap = 28;
+          /* Fläche des Kopfbereichs darf den Text dann nicht überdecken */
+          box.style.setProperty('background-color', 'transparent', 'important');
+          box.style.setProperty('box-shadow', 'none', 'important');
+          box.dataset.fmClear = '1';
+        }
+      }
       if (top < bottom + gap) {
         var cur = parseFloat(getComputedStyle(frame).paddingTop) || 0;
         frame.style.paddingTop = Math.ceil(cur + (bottom + gap - top)) + 'px';
@@ -361,6 +379,26 @@
   }
 
   /* ---------- Feinschliff: Logo, Einblenden, mitlaufende Kopfzeile ---------- */
+  /* Farbe des Kopfbereichs: im Dunkelmodus die Fläche selbst, sonst die Angabe am Logo (--color-bg) */
+  function headerVarBg(header) {
+    if (!header) return '';
+    if (document.documentElement.classList.contains('fm-dark')) {
+      var bx = header.closest('.con-kit-container');
+      var c = '';
+      if (bx) {
+        /* ggf. durchsichtig geschaltete Fläche kurz zurücksetzen, um ihre echte Farbe zu lesen */
+        var cleared = bx.dataset.fmClear;
+        if (cleared) bx.style.removeProperty('background-color');
+        c = getComputedStyle(bx).backgroundColor;
+        if (cleared) bx.style.setProperty('background-color', 'transparent', 'important');
+      }
+      if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c)) return c;
+      return '';   /* im Dunkelmodus gilt die Angabe am Logo nicht: Aufrufer ermittelt die Fläche selbst */
+    }
+    var a = header.querySelector('.con-kit-component-logo');
+    var v = a ? (a.style.getPropertyValue('--color-bg') || getComputedStyle(a).getPropertyValue('--color-bg')).trim() : '';
+    return v ? 'rgb(' + v + ')' : '';
+  }
   function solid(c) { return c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c); }
   /* Hintergrundfarbe hinter einem Element: kleinste farbige Fläche, die seine Mitte abdeckt
      (OnePage malt Abschnittsfarben oft auf eigene Ebenen statt auf Vorfahren). */
@@ -518,7 +556,7 @@
       tg.className = t.className.replace(/\bfm-toggle--(mobile|float)\b/g, '') + ' fm-sticky-toggle';
     }
     function paint() {
-      var c = bgOf(header);
+      var c = headerVarBg(header) || bgOf(header);
       var m = String(c).match(/\d+(\.\d+)?/g) || [27, 37, 45];
       bar.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',.97)';
       if (slogo) slogo.src = lum(c) < 0.45 ? 'logo-trim-light.png' : 'logo-trim-dark.png';
