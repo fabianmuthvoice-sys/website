@@ -309,8 +309,42 @@
     });
   }
 
+  /* ---------- Abstand unter dem Kopf (Handy) ----------
+   * Der Kopf liegt als Ebene über dem ersten Abschnitt. Dessen Abstand nach
+   * oben ist für die Desktop-Kopfzeile bemessen; auf dem Handy ist der Kopf
+   * höher und würde Inhalte verdecken. Daher den Abstand nachmessen.
+   */
+  function initHeaderOffset() {
+    var header = document.querySelector('.con-kit-molecule-header-v2');
+    var layer = header && header.closest('section');
+    if (!layer) return;
+    var next = layer.nextElementSibling;
+    while (next && next.tagName !== 'SECTION') next = next.nextElementSibling;
+    var frame = next && next.querySelector('.con-kit-frame');
+    if (!frame) return;
+    var orig = frame.style.paddingTop;
+    function fit() {
+      frame.style.paddingTop = orig;
+      if (window.innerWidth >= 768) return;
+      var box = header.closest('.con-kit-container') || header;
+      var bottom = box.getBoundingClientRect().bottom;
+      var content = frame.firstElementChild || frame;
+      var top = content.getBoundingClientRect().top;
+      var gap = 16;
+      if (top < bottom + gap) {
+        var cur = parseFloat(getComputedStyle(frame).paddingTop) || 0;
+        frame.style.paddingTop = Math.ceil(cur + (bottom + gap - top)) + 'px';
+      }
+    }
+    fit();
+    window.addEventListener('load', fit);
+    var t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 120); });
+  }
+
   function init() {
     initMobileMenu();
+    initHeaderOffset();
     initFloatingLabels();
     initVideos();
     initAccordions();
