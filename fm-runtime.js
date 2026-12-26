@@ -462,7 +462,20 @@
     var inner = document.createElement('div');
     inner.className = 'fm-sticky-inner';
     var logo = header.querySelector('.con-kit-component-logo');
-    if (logo) { var lc = logo.cloneNode(true); lc.setAttribute('tabindex', '-1'); inner.appendChild(lc); }
+    var slogo = null;
+    if (logo) {
+      /* eigenes, zugeschnittenes Logo (das Original hat viel leeren Rand und wird sonst angeschnitten) */
+      var la = document.createElement('a');
+      la.className = 'fm-sticky-logo';
+      la.href = logo.getAttribute('href') || './';
+      la.setAttribute('aria-label', 'Startseite');
+      la.setAttribute('tabindex', '-1');
+      slogo = document.createElement('img');
+      slogo.alt = 'Fabian Muth';
+      slogo.src = 'logo-trim-dark.png';
+      la.appendChild(slogo);
+      inner.appendChild(la);
+    }
     var links = document.createElement('div');
     links.className = 'fm-sticky-links';
     var group = header.querySelector('.con-kit-component-link-group');
@@ -498,6 +511,7 @@
       var c = bgOf(header);
       var m = String(c).match(/\d+(\.\d+)?/g) || [27, 37, 45];
       bar.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',.97)';
+      if (slogo) slogo.src = lum(c) < 0.45 ? 'logo-trim-light.png' : 'logo-trim-dark.png';
       syncToggle();
       document.dispatchEvent(new Event('fm:refresh-logos'));
     }

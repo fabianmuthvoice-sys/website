@@ -24,6 +24,13 @@ html.fm-dark .con-kit-component-logo img.fm-logo-light{filter:none!important}
 .con-kit-component-masonry__column{display:flex;flex-direction:column}
 .con-kit-component-masonry__item{flex:1 1 auto}
 .con-kit-component-masonry__item>div{height:100%}
+/* Testimonial-Karten: Trennlinie und Name immer unten, auf gleicher Höhe */
+.con-kit-component-masonry__item .con-kit-component-atom-list{height:100%;flex-direction:column}
+.con-kit-component-masonry__item [data-atom="plain-text"]{flex:1 1 auto}
+/* Hörbuch-Cover als Link: Hover wie bei den Karten */
+a.con-kit-component-image[href]{display:block;transition:transform .25s ease,box-shadow .25s ease;border-radius:6px}
+@media (hover:hover){a.con-kit-component-image[href]:hover{transform:translateY(-6px);box-shadow:0 22px 40px -18px rgba(0,0,0,.45)}}
+a.con-kit-component-image[href]:focus-visible{outline:2px solid #8a2342;outline-offset:4px}
 /* Schatten, die abgeschnitten wurden, weicher und kürzer */
 .con-kit-container.con-kit-container--style-solid{box-shadow:0 28px 56px -18px rgba(0,0,0,.32)!important}
 .con-kit-component-image{--one-kit-shadow:0 30px 60px -24px rgba(0,0,0,.45)!important}
@@ -49,7 +56,9 @@ html.fm-dark .con-kit-component-label-input::after{background:#e39aab!important;
 .fm-sticky-bar{position:fixed;top:0;left:0;right:0;z-index:9000;transform:translateY(-110%);transition:transform .3s ease;backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);box-shadow:0 6px 24px -12px rgba(0,0,0,.35)}
 .fm-sticky-bar.fm-show{transform:none}
 .fm-sticky-inner{max-width:var(--grid-container__width,1250px);margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.fm-sticky-inner .con-kit-component-logo img{height:44px;width:auto}
+.fm-sticky-logo{display:block;line-height:0}
+.fm-sticky-logo img{height:40px;width:auto;display:block}
+@media (max-width:767px){.fm-sticky-logo img{height:36px}}
 .fm-sticky-inner .fm-sticky-links{display:flex;align-items:center;gap:12px}
 .fm-sticky-inner .con-kit-component-button{--one-kit-height:44px!important;min-height:44px;width:auto!important;flex:0 0 auto!important;max-width:none!important}
 .fm-sticky-inner .fm-sticky-burger{display:none}
@@ -901,6 +910,6 @@ window.addEventListener('load', function(){ processOneEffects() });
 
 
 
-<script src="fm-runtime.js?v=d0e89947" defer></script>
+<script src="fm-runtime.js?v=6cc370f1" defer></script>
 </body>
 </html>
