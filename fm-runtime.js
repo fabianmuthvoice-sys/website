@@ -263,7 +263,15 @@
       return '';
     }
     function setOpen(open) {
-      if (open) { var bg = headerBg(); if (bg) panel.style.backgroundColor = bg; }
+      if (open) {
+        var bg = headerBg();
+        if (bg) {
+          panel.style.backgroundColor = bg;
+          var m = bg.match(/\d+(\.\d+)?/g) || [];
+          var lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255;
+          close.style.color = lum > 0.6 ? '#1f2a32' : '#ffffff';
+        }
+      }
       document.documentElement.classList.toggle('fm-mnav-open', open);
       burger.setAttribute('aria-expanded', String(open));
       if (open) close.focus(); else burger.focus();
