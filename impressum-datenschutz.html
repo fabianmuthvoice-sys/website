@@ -8,6 +8,28 @@
 .fm-form-msg--error{background:rgba(128,0,32,.1);color:#800020}
 html.fm-dark .fm-form-msg{background:rgba(255,255,255,.08);color:#eceff1}
 html.fm-dark .fm-form-msg--error{background:rgba(192,40,79,.18);color:#f3c1cd}
+/* Mobiles Menü (Nachbau der OnePage-Handyfassung) */
+.fm-mnav-bar,.fm-mnav-overlay,.fm-mnav-panel{display:none!important}
+@media (max-width:767px){
+  .fm-mnav-atom .con-kit-component-link-group{display:none!important}
+  .fm-mnav-logo{flex:0 0 auto!important;width:auto!important;min-width:0!important}
+  .fm-mnav-atom{flex:1 1 auto!important;width:auto!important;min-width:0!important;--a-width:auto!important;--a-min-width:0!important;display:flex!important;justify-content:flex-end;align-items:center}
+  .fm-mnav-bar{display:flex!important;align-items:center;gap:0}
+  .fm-mnav-bar .fm-toggle{margin-right:10px}
+  .fm-mnav-burger{width:47px;height:47px;border:0;border-radius:8px;background:#3d4c5c;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;cursor:pointer;padding:0}
+  .fm-mnav-burger span{display:block;width:22px;height:2px;border-radius:2px;background:#fff}
+  .fm-mnav-overlay{display:block!important;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .fm-mnav-panel{display:block!important;position:fixed;top:0;left:0;right:0;z-index:10001;background:#1f2a32;padding:20px 16px 16px;transform:translateY(-105%);transition:transform .3s ease;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  html.fm-mnav-open .fm-mnav-overlay{opacity:1;pointer-events:auto}
+  html.fm-mnav-open .fm-mnav-panel{transform:none}
+  html.fm-mnav-open,html.fm-mnav-open body{overflow:hidden}
+  .fm-mnav-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 18px;min-height:56px}
+  .fm-mnav-top .con-kit-component-logo{display:block}
+  .fm-mnav-close{background:none;border:0;color:#fff;width:40px;height:40px;padding:8px;cursor:pointer}
+  .fm-mnav-close svg{width:100%;height:100%;display:block}
+  .fm-mnav-links{display:flex;flex-direction:column;gap:16px;margin-top:52px}
+  .fm-mnav-links .fm-mnav-link{display:flex!important;width:100%!important;max-width:none!important;min-height:55px;margin:0!important;justify-content:center;border-radius:10px!important;--one-kit-radius:10px!important;font-size:18px}
+}
 </style>
     <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">

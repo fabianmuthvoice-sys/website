@@ -193,7 +193,95 @@
     });
   }
 
+  /* ---------- Mobiles Menü (Burger) ----------
+   * OnePage liefert Handys eine eigene Fassung mit Burger-Menü aus.
+   * Hier wird es nachgebaut: unter 768px ersetzt der Burger die Button-Gruppe.
+   */
+  function initMobileMenu() {
+    var header = document.querySelector('.con-kit-molecule-header-v2');
+    if (!header) return;
+    var atom = header.querySelector('[data-atom="link-group"]');
+    var group = atom && atom.querySelector('.con-kit-component-link-group');
+    var logoAtom = header.querySelector('[data-atom="logo"]');
+    if (!atom || !group) return;
+    atom.classList.add('fm-mnav-atom');
+    if (logoAtom) logoAtom.classList.add('fm-mnav-logo');
+
+    var bar = document.createElement('div');
+    bar.className = 'con-kit-molecule-header-v2-mobile-view__burger fm-mnav-bar';
+    var burger = document.createElement('button');
+    burger.type = 'button';
+    burger.className = 'fm-mnav-burger';
+    burger.setAttribute('aria-label', 'Menü öffnen');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.innerHTML = '<span></span><span></span>';
+    bar.appendChild(burger);
+    atom.appendChild(bar);
+
+    /* Panel mit Logo, Schließen-Knopf und Kopien der Buttons */
+    var overlay = document.createElement('div');
+    overlay.className = 'fm-mnav-overlay';
+    var panel = document.createElement('div');
+    panel.className = 'fm-mnav-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Menü');
+    var top = document.createElement('div');
+    top.className = 'fm-mnav-top';
+    var logoLink = header.querySelector('.con-kit-component-logo');
+    if (logoLink) {
+      var logoClone = logoLink.cloneNode(true);
+      logoClone.classList.add('fm-mnav-logo-clone');
+      top.appendChild(logoClone);
+    }
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'fm-mnav-close';
+    close.setAttribute('aria-label', 'Menü schließen');
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    top.appendChild(close);
+    panel.appendChild(top);
+    var list = document.createElement('div');
+    list.className = 'fm-mnav-links';
+    $all('a.con-kit-component-button, a', group).forEach(function (a) {
+      if (a.closest('.fm-toggle')) return;
+      var c = a.cloneNode(true);
+      c.classList.add('fm-mnav-link');
+      list.appendChild(c);
+    });
+    panel.appendChild(list);
+    document.body.appendChild(overlay);
+    document.body.appendChild(panel);
+
+    function headerBg() {
+      var e = header;
+      while (e && e !== document.documentElement) {
+        var c = getComputedStyle(e).backgroundColor;
+        if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c)) return c;
+        e = e.parentElement;
+      }
+      return '';
+    }
+    function setOpen(open) {
+      if (open) { var bg = headerBg(); if (bg) panel.style.backgroundColor = bg; }
+      document.documentElement.classList.toggle('fm-mnav-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      if (open) close.focus(); else burger.focus();
+    }
+    burger.addEventListener('click', function () { setOpen(true); });
+    close.addEventListener('click', function () { setOpen(false); });
+    overlay.addEventListener('click', function () { setOpen(false); });
+    list.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && document.documentElement.classList.contains('fm-mnav-open')) setOpen(false);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 768 && document.documentElement.classList.contains('fm-mnav-open')) setOpen(false);
+    });
+  }
+
   function init() {
+    initMobileMenu();
     initVideos();
     initAccordions();
     initScrollButtons();
