@@ -439,9 +439,9 @@
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var header = document.querySelector('.con-kit-molecule-header-v2');
     var layer = header && header.closest('section');
-    var items = $all('section .con-kit-molecule').filter(function (m) {
+    var items = $all('section [data-molecule]').filter(function (m) {
       if (layer && layer.contains(m)) return false;
-      if (m.parentElement && m.parentElement.closest('.con-kit-molecule')) return false;
+      if (m.parentElement && m.parentElement.closest('[data-molecule]')) return false;
       return m.getBoundingClientRect().top > window.innerHeight * 0.92;
     });
     var io = new IntersectionObserver(function (entries) {
