@@ -24,6 +24,9 @@ html.fm-dark .con-kit-component-logo img.fm-logo-light{filter:none!important}
 .con-kit-component-masonry__column{display:flex;flex-direction:column}
 .con-kit-component-masonry__item{flex:1 1 auto}
 .con-kit-component-masonry__item>div{height:100%}
+/* Fußbereich: kein Innenabstand an der äußeren Ebene, sonst Randstreifen auf dem Handy */
+.con-kit-section--last .con-kit-organism-background1{padding-left:0!important;padding-right:0!important}
+.con-kit-section--last .con-kit-container{border-radius:0!important}
 /* Testimonial-Karten: Trennlinie und Name immer unten, auf gleicher Höhe */
 .con-kit-component-masonry__item .con-kit-component-atom-list{height:100%;flex-direction:column}
 .con-kit-component-masonry__item [data-atom="plain-text"]{flex:1 1 auto}
@@ -1111,6 +1114,6 @@ window.addEventListener('load', function(){ processOneEffects() });
 
 
 
-<script src="fm-runtime.js?v=6cc370f1" defer></script>
+<script src="fm-runtime.js?v=dde5eec1" defer></script>
 </body>
 </html>

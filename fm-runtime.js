@@ -413,8 +413,18 @@
     function apply() {
       $all('.con-kit-component-logo img').forEach(function (img) {
         if (!img.dataset.fmDarkSrc) img.dataset.fmDarkSrc = img.getAttribute('src');
-        var host = img.closest('.fm-sticky-bar, .fm-mnav-panel') || img.closest('.con-kit-component-logo');
-        var dark = lum(bgOf(host)) < 0.45;
+        var anchor = img.closest('.con-kit-component-logo');
+        var inPanel = img.closest('.fm-mnav-panel');
+        var dark;
+        if (document.documentElement.classList.contains('fm-dark')) {
+          dark = true;
+        } else if (inPanel) {
+          dark = lum(getComputedStyle(inPanel).backgroundColor) < 0.45;
+        } else {
+          /* OnePage gibt die Hintergrundfarbe des Abschnitts am Logo mit (--color-bg: r,g,b) */
+          var v = anchor ? (anchor.style.getPropertyValue('--color-bg') || getComputedStyle(anchor).getPropertyValue('--color-bg')) : '';
+          dark = v && v.trim() ? lum('rgb(' + v.trim() + ')') < 0.45 : lum(bgOf(anchor || img)) < 0.45;
+        }
         var want = dark ? 'logo-light.png' : img.dataset.fmDarkSrc;
         if (img.getAttribute('src') !== want) {
           img.setAttribute('src', want);
