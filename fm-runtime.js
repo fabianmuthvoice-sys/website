@@ -289,6 +289,7 @@
           var lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255;
           close.style.color = lum > 0.6 ? '#1f2a32' : '#ffffff';
         }
+        document.dispatchEvent(new Event('fm:refresh-logos'));
       }
       document.documentElement.classList.toggle('fm-mnav-open', open);
       burger.setAttribute('aria-expanded', String(open));
@@ -359,9 +360,173 @@
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 120); });
   }
 
+  /* ---------- Feinschliff: Logo, Einblenden, mitlaufende Kopfzeile ---------- */
+  function solid(c) { return c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c); }
+  /* Hintergrundfarbe hinter einem Element: kleinste farbige Fläche, die seine Mitte abdeckt
+     (OnePage malt Abschnittsfarben oft auf eigene Ebenen statt auf Vorfahren). */
+  function bgOf(el) {
+    var r = el.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var scope = el.closest('section, .fm-sticky-bar, .fm-mnav-panel') || document.body;
+    /* Kopfbereich ist eine Ebene ohne Höhe über dem ersten Abschnitt: dort nachsehen */
+    if (scope.tagName === 'SECTION' && scope.getBoundingClientRect().height < 5) {
+      var nx = scope.nextElementSibling;
+      while (nx && nx.tagName !== 'SECTION') nx = nx.nextElementSibling;
+      if (nx) scope = nx;
+    }
+    var best = null, bestArea = Infinity;
+    var nodes = [scope].concat(Array.prototype.slice.call(scope.querySelectorAll('*')));
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (el.contains(n)) continue;
+      var c = getComputedStyle(n).backgroundColor;
+      if (!solid(c)) continue;
+      var q = n.getBoundingClientRect();
+      if (x < q.left || x > q.right || y < q.top || y > q.bottom) continue;
+      var a = q.width * q.height;
+      if (a > 0 && a < bestArea) { bestArea = a; best = c; }
+    }
+    if (best) return best;
+    var e = el;
+    while (e && e !== document.documentElement) {
+      var cc = getComputedStyle(e).backgroundColor;
+      if (solid(cc)) return cc;
+      e = e.parentElement;
+    }
+    return getComputedStyle(document.body).backgroundColor || 'rgb(255,255,255)';
+  }
+  function lum(c) {
+    var m = String(c).match(/\d+(\.\d+)?/g) || [255, 255, 255];
+    return (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255;
+  }
+  function onThemeChange(fn) {
+    var last = document.documentElement.className;
+    new MutationObserver(function () {
+      var now = document.documentElement.className;
+      if ((/fm-dark/.test(now)) !== (/fm-dark/.test(last))) { last = now; setTimeout(fn, 30); }
+      last = now;
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* Logo: auf dunklem Grund die helle Variante */
+  function initLogos() {
+    function apply() {
+      $all('.con-kit-component-logo img').forEach(function (img) {
+        if (!img.dataset.fmDarkSrc) img.dataset.fmDarkSrc = img.getAttribute('src');
+        var host = img.closest('.fm-sticky-bar, .fm-mnav-panel') || img.closest('.con-kit-component-logo');
+        var dark = lum(bgOf(host)) < 0.45;
+        var want = dark ? 'logo-light.png' : img.dataset.fmDarkSrc;
+        if (img.getAttribute('src') !== want) {
+          img.setAttribute('src', want);
+          img.removeAttribute('srcset'); img.removeAttribute('data-srcset');
+        }
+        img.classList.toggle('fm-logo-light', dark);
+      });
+      $all('.fm-icon-wrap--check').forEach(function (ic) {
+        var l = lum(bgOf(ic));
+        ic.style.setProperty('color', l < 0.3 ? '#d9667f' : (l < 0.72 ? '#ffffff' : '#8a2342'), 'important');
+      });
+    }
+    apply();
+    window.addEventListener('load', apply);
+    onThemeChange(apply);
+    document.addEventListener('fm:refresh-logos', apply);
+  }
+
+  /* Abschnitte blenden beim Scrollen sanft ein */
+  function initReveal() {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var header = document.querySelector('.con-kit-molecule-header-v2');
+    var layer = header && header.closest('section');
+    var items = $all('section .con-kit-molecule').filter(function (m) {
+      if (layer && layer.contains(m)) return false;
+      if (m.parentElement && m.parentElement.closest('.con-kit-molecule')) return false;
+      return m.getBoundingClientRect().top > window.innerHeight * 0.92;
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('fm-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (m) { m.classList.add('fm-reveal'); io.observe(m); });
+  }
+
+  /* Kopfzeile läuft nach dem ersten Bildschirm schmal mit */
+  function initStickyBar() {
+    var header = document.querySelector('.con-kit-molecule-header-v2');
+    if (!header) return;
+    var bar = document.createElement('div');
+    bar.className = 'fm-sticky-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    var inner = document.createElement('div');
+    inner.className = 'fm-sticky-inner';
+    var logo = header.querySelector('.con-kit-component-logo');
+    if (logo) { var lc = logo.cloneNode(true); lc.setAttribute('tabindex', '-1'); inner.appendChild(lc); }
+    var links = document.createElement('div');
+    links.className = 'fm-sticky-links';
+    var group = header.querySelector('.con-kit-component-link-group');
+    if (group) {
+      $all('a.con-kit-component-button', group).forEach(function (a) {
+        var c = a.cloneNode(true); c.setAttribute('tabindex', '-1'); links.appendChild(c);
+      });
+    }
+    var tg = document.createElement('button');
+    tg.type = 'button'; tg.className = 'fm-sticky-toggle'; tg.setAttribute('tabindex', '-1');
+    tg.setAttribute('aria-label', 'Hell / Dunkel umschalten');
+    tg.dataset.fmDone = '1';
+    tg.addEventListener('click', function () { var t = document.querySelector('.fm-toggle:not(.fm-sticky-toggle)'); if (t) t.click(); });
+    links.insertBefore(tg, links.firstChild);
+    var bg = document.createElement('button');
+    bg.type = 'button'; bg.className = 'fm-mnav-burger fm-sticky-burger'; bg.setAttribute('tabindex', '-1');
+    bg.setAttribute('aria-label', 'Menü öffnen');
+    bg.innerHTML = '<span></span><span></span>';
+    bg.addEventListener('click', function () { var b = document.querySelector('.fm-mnav-bar .fm-mnav-burger'); if (b) b.click(); });
+    links.appendChild(bg);
+    inner.appendChild(links);
+    bar.appendChild(inner);
+    document.body.appendChild(bar);
+
+    function syncToggle() {
+      var t = document.querySelector('.fm-toggle:not(.fm-sticky-toggle)');
+      if (!t) return;
+      tg.innerHTML = t.innerHTML;
+      /* Optik des echten Schalters übernehmen, erst wenn es ihn gibt */
+      tg.className = t.className.replace(/\bfm-toggle--(mobile|float)\b/g, '') + ' fm-sticky-toggle';
+    }
+    function paint() {
+      var c = bgOf(header);
+      var m = String(c).match(/\d+(\.\d+)?/g) || [27, 37, 45];
+      bar.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',.88)';
+      syncToggle();
+      document.dispatchEvent(new Event('fm:refresh-logos'));
+    }
+    paint();
+    onThemeChange(paint);
+    window.addEventListener('load', paint);
+
+    var shown = false;
+    function onScroll() {
+      var limit = (header.closest('.con-kit-container') || header).getBoundingClientRect().bottom + window.scrollY + 260;
+      var want = window.scrollY > limit;
+      if (want !== shown) {
+        shown = want;
+        if (want) syncToggle();
+        bar.classList.toggle('fm-show', want);
+        bar.setAttribute('aria-hidden', String(!want));
+        $all('a, button', bar).forEach(function (el) { el.setAttribute('tabindex', want ? '0' : '-1'); });
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   function init() {
     initMobileMenu();
     initHeaderOffset();
+    initStickyBar();
+    initLogos();
+    initReveal();
     initFloatingLabels();
     initVideos();
     initAccordions();
