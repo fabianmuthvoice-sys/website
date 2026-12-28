@@ -91,6 +91,8 @@
       head.setAttribute('role', 'button');
       head.setAttribute('tabindex', '0');
       head.setAttribute('aria-expanded', 'false');
+      /* Der Pfeil ist nur Zierde: nicht separat ansteuerbar */
+      $all('a, button', head).forEach(function (el) { el.setAttribute('tabindex', '-1'); el.setAttribute('aria-hidden', 'true'); });
       body.style.overflow = 'hidden';
       body.style.transition = 'height .3s ease, opacity .3s ease';
       var toggle = function () {
@@ -343,6 +345,8 @@
     var frame = next && next.querySelector('.con-kit-frame');
     if (!frame) return;
     var orig = frame.style.paddingTop;
+    /* Übergang aus, sonst wird mitten in der Animation gemessen */
+    frame.style.setProperty('transition', 'none', 'important');
     function fit() {
       frame.style.paddingTop = orig;
       var bx = header.closest('.con-kit-container');
@@ -490,13 +494,16 @@
     var items = $all('section [data-molecule]').filter(function (m) {
       if (layer && layer.contains(m)) return false;
       if (m.parentElement && m.parentElement.closest('[data-molecule]')) return false;
-      return m.getBoundingClientRect().top > window.innerHeight * 0.92;
+      var r = m.getBoundingClientRect();
+      /* Sehr lange Texte (Datenschutz) und die Fußzeile nie ausblenden */
+      if (r.height > window.innerHeight * 1.5 || m.closest('.con-kit-section--last')) return false;
+      return r.top > window.innerHeight * 0.92;
     });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('fm-in'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -5% 0px', threshold: 0 });
     items.forEach(function (m) { m.classList.add('fm-reveal'); io.observe(m); });
   }
 
