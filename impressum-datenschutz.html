@@ -75,6 +75,11 @@ html.fm-dark .con-kit-component-label-input::after{background:#e39aab!important;
 .fm-player button::after{content:"";position:absolute;inset:-4px}
 [role=button]:focus-visible,.fm-yt:focus-visible,.fm-mnav-burger:focus-visible,.fm-mnav-close:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
+/* Zustimmungskästchen gesetzt: Bordeaux mit weißem Häkchen */
+form .con-kit-component-checkbox--active .con-kit-component-checkbox__styled-checkbox{background:#8a2342!important;border-color:#8a2342!important}
+form .con-kit-component-checkbox--active .con-kit-component-checkbox__styled-checkbox::before{display:none!important}
+html.fm-dark form .con-kit-component-checkbox--active .con-kit-component-checkbox__styled-checkbox{border-color:#e39aab!important}
+form .con-kit-component-checkbox--active .con-kit-component-checkbox__styled-checkbox svg path{fill:#fff!important}
 /* Keine Endlos-Effekte auf Buttons */
 .con-kit-component-button,.con-kit-component-button::before,.con-kit-component-button::after,.con-kit-infinite-animation::before,.con-kit-infinite-animation::after{animation:none!important}
 .con-kit-infinite-animation::before,.con-kit-infinite-animation::after{display:none!important}
@@ -681,7 +686,10 @@ body[data-fm-page="hoerbuch"] h4.con-kit-quark-h4,body[data-fm-page="hoerbuch"] 
       bar.style.backgroundSize = (bar.value / 10) + '% 100%';
       setTime(fmt(bar.value / 1000 * dur()) + ' / ' + fmt(dur()));
     });
-    bar.addEventListener('change', function () {
+    bar.addEventListener('change', seekNow);
+    bar.addEventListener('click', function () { if (seeking) seekNow(); });
+    bar.addEventListener('pointerup', function () { setTimeout(function () { if (seeking) seekNow(); }, 60); });
+    function seekNow() {
       var target = bar.value / 1000 * dur();
       if (!loaded) {
         /* Noch nicht geladen: Position merken und nach dem Laden anspringen */
@@ -694,7 +702,7 @@ body[data-fm-page="hoerbuch"] h4.con-kit-quark-h4,body[data-fm-page="hoerbuch"] 
         try { audio.currentTime = target; } catch (e) {}
       }
       seeking = false; paint();
-    });
+    }
 
     audio.addEventListener('playing', function () { el.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); setPlaying(true); });
     audio.addEventListener('pause', function () { setPlaying(false); });
