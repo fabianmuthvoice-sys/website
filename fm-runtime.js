@@ -566,12 +566,14 @@
       var c = headerVarBg(header) || bgOf(header);
       var m = String(c).match(/\d+(\.\d+)?/g) || [27, 37, 45];
       bar.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',.97)';
-      if (slogo) slogo.src = lum(c) < 0.35 ? 'logo-trim-light.png' : 'logo-trim-dark.png';
+      /* im Dunkelmodus immer das helle Logo, unabhängig von der noch laufenden Farbüberblendung */
+      if (slogo) slogo.src = document.documentElement.classList.contains('fm-dark') || lum(c) < 0.35 ? 'logo-trim-light.png' : 'logo-trim-dark.png';
       syncToggle();
       document.dispatchEvent(new Event('fm:refresh-logos'));
     }
     paint();
-    onThemeChange(paint);
+    /* nach der Farbüberblendung erneut lesen, sonst bliebe die Leiste auf einem Zwischenton */
+    onThemeChange(function () { paint(); setTimeout(paint, 350); setTimeout(paint, 900); });
     window.addEventListener('load', paint);
 
     var shown = false;
