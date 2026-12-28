@@ -461,11 +461,11 @@
         if (document.documentElement.classList.contains('fm-dark')) {
           dark = true;
         } else if (inPanel) {
-          dark = lum(getComputedStyle(inPanel).backgroundColor) < 0.45;
+          dark = lum(getComputedStyle(inPanel).backgroundColor) < 0.35;
         } else {
           /* OnePage gibt die Hintergrundfarbe des Abschnitts am Logo mit (--color-bg: r,g,b) */
           var v = anchor ? (anchor.style.getPropertyValue('--color-bg') || getComputedStyle(anchor).getPropertyValue('--color-bg')) : '';
-          dark = v && v.trim() ? lum('rgb(' + v.trim() + ')') < 0.45 : lum(bgOf(anchor || img)) < 0.45;
+          dark = v && v.trim() ? lum('rgb(' + v.trim() + ')') < 0.35 : lum(bgOf(anchor || img)) < 0.35;
         }
         var want = dark ? 'logo-light.png' : img.dataset.fmDarkSrc;
         if (img.getAttribute('src') !== want) {
@@ -566,7 +566,7 @@
       var c = headerVarBg(header) || bgOf(header);
       var m = String(c).match(/\d+(\.\d+)?/g) || [27, 37, 45];
       bar.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',.97)';
-      if (slogo) slogo.src = lum(c) < 0.45 ? 'logo-trim-light.png' : 'logo-trim-dark.png';
+      if (slogo) slogo.src = lum(c) < 0.35 ? 'logo-trim-light.png' : 'logo-trim-dark.png';
       syncToggle();
       document.dispatchEvent(new Event('fm:refresh-logos'));
     }

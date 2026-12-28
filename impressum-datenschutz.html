@@ -70,11 +70,20 @@ html.fm-dark .con-kit-component-label-input::after{background:#e39aab!important;
 @media (prefers-reduced-motion:reduce){.fm-sticky-bar{transition:none}}
 
 /* Bedienung: größere Tippflächen (Optik unverändert) */
-.fm-player input[type=range]{position:relative}
-.fm-player input[type=range]::before{content:"";position:absolute;left:0;right:0;top:-20px;bottom:-20px}
+.fm-player input[type=range]{box-sizing:content-box!important;padding-top:18px!important;padding-bottom:18px!important;margin-top:-18px!important;margin-bottom:-18px!important;background-clip:content-box!important;border-radius:0!important}
 .fm-player button{position:relative}
 .fm-player button::after{content:"";position:absolute;inset:-4px}
 [role=button]:focus-visible,.fm-yt:focus-visible,.fm-mnav-burger:focus-visible,.fm-mnav-close:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Keine Endlos-Effekte auf Buttons */
+.con-kit-component-button,.con-kit-component-button::before,.con-kit-component-button::after,.con-kit-infinite-animation::before,.con-kit-infinite-animation::after{animation:none!important}
+.con-kit-infinite-animation::before,.con-kit-infinite-animation::after{display:none!important}
+/* Zustimmungskästchen im Dunkelmodus erkennbar */
+html.fm-dark form .con-kit-component-checkbox:not(.con-kit-component-checkbox--active) .con-kit-component-checkbox__control,
+html.fm-dark form .con-kit-component-checkbox:not(.con-kit-component-checkbox--active) [class*=checkbox__]:not([class*=text]):not([class*=label]){border-color:#aeb9c2!important}
+/* „Das bin ich“: gleiche Schrift wie die übrigen Überschriften, auf Taupe weiß */
+h4.con-kit-quark-h4,h4.con-kit-quark-h4 *{font-family:"PT Serif",Georgia,serif!important}
+body[data-fm-page="hoerbuch"] h4.con-kit-quark-h4,body[data-fm-page="hoerbuch"] h4.con-kit-quark-h4 *{color:#fff!important}
 
 /* YouTube-Vorschau (Zwei-Klick-Lösung) */
 .fm-yt{position:absolute;inset:0;width:100%;height:100%;border:0;padding:16px;margin:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font:inherit;text-align:center;border-radius:var(--one-kit-radius,8px);overflow:hidden;background:#1f2a32 radial-gradient(circle at 30% 20%,rgba(192,40,79,.35),transparent 60%) center/cover no-repeat}
@@ -920,6 +929,6 @@ window.addEventListener('load', function(){ processOneEffects() });
 
 
 
-<script src="fm-runtime.js?v=2c92ceff" defer></script>
+<script src="fm-runtime.js?v=31daf5f8" defer></script>
 </body>
 </html>
