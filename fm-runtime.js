@@ -608,7 +608,21 @@
     cont.style.setProperty('box-shadow', 'none', 'important');
   }
 
+  /* Copyright-Jahr im Fußbereich: läuft ab 2028 automatisch mit, nie kleiner als im HTML */
+  function initYear() {
+    var secs = $all('section');
+    var sec = secs[secs.length - 1];
+    if (!sec) return;
+    var now = new Date().getFullYear();
+    var w = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var m = /©\s*(20\d\d)/.exec(n.nodeValue);
+      if (m && now > +m[1]) n.nodeValue = n.nodeValue.replace(m[1], String(now));
+    }
+  }
+
   function init() {
+    initYear();
     initMobileMenu();
     initHeaderOffset();
     initStickyBar();
