@@ -75,6 +75,9 @@ html.fm-dark .con-kit-component-label-input::after{background:#e39aab!important;
 .fm-player button::after{content:"";position:absolute;inset:-4px}
 [role=button]:focus-visible,.fm-yt:focus-visible,.fm-mnav-burger:focus-visible,.fm-mnav-close:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
+/* Fußbereich: Rand immer in derselben Farbe wie die Fläche, mit gleicher Überblendung */
+.con-kit-organism-background.fm-footbg{background-color:rgb(var(--fm-foot))!important}
+html.fm-dark .con-kit-organism-background.fm-footbg{background-color:#1b252d!important}
 /* Zustimmungskästchen gesetzt: Bordeaux mit weißem Häkchen */
 form .con-kit-component-checkbox--active .con-kit-component-checkbox__styled-checkbox{background:#8a2342!important;border-color:#8a2342!important}
 form .con-kit-component-checkbox--active .con-kit-component-checkbox__styled-checkbox::before{display:none!important}
@@ -937,6 +940,6 @@ window.addEventListener('load', function(){ processOneEffects() });
 
 
 
-<script src="fm-runtime.js?v=5ebadab5" defer></script>
+<script src="fm-runtime.js?v=f484bed5" defer></script>
 </body>
 </html>

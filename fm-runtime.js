@@ -600,17 +600,12 @@
     var cont = sec.querySelector('.con-kit-container');
     var back = sec.querySelector('.con-kit-organism-background');
     if (!cont || !back) return;
-    function apply() {
-      back.style.backgroundColor = '';
-      var c = getComputedStyle(cont).backgroundColor;
-      if (solid(c)) {
-        back.style.setProperty('background-color', c, 'important');
-        cont.style.setProperty('box-shadow', 'none', 'important');
-      }
-    }
-    apply();
-    window.addEventListener('load', apply);
-    onThemeChange(apply);
+    /* Farben fest an den Modus koppeln, nicht messen: Während der Überblendung wäre der Messwert falsch. */
+    var light = getComputedStyle(cont).getPropertyValue('--color-bg').trim();
+    if (!light) return;
+    back.style.setProperty('--fm-foot', light);
+    back.classList.add('fm-footbg');
+    cont.style.setProperty('box-shadow', 'none', 'important');
   }
 
   function init() {
